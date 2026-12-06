@@ -33,7 +33,7 @@ WebAuthn, or Federated Identity/Consent workflows):
 This proposal introduces an **additive capability-based admission header,
 `Allow-CSP-With`**, alongside a **Client-Side Dual-Track Admission Model** and a
 **Modular Conformance Strategy**. By allowing an embedded resource to declare a
-static **Minimum Capability Set ($\text{MCS}_{child}$)**—verified
+static **Minimum Capability Set ($`\text{MCS}_{child}`$)**—verified
 deterministically by the user agent against each ancestor's required ceiling—we
 enable bilateral contract enforcement without server-side parsing, policy
 synthesis, or mandatory subsumption.
@@ -132,7 +132,7 @@ Consider a **nested three-frame topology**
    endpoints, and `sandbox` flags). The user agent verifies that **both** the
    Consent Management Portal's ceiling ($P_1$) and the IdP Witness Frame's
    ceiling ($P_2$) satisfy the grandchild's capability floor
-   ($\text{MCS}_{grandchild}$).
+   ($`\text{MCS}_{grandchild}`$).
 
 Through this **"negotiated sandbox"**, the IdP can cryptographically witness
 that an authorization was signed inside a policy-verifiable environment without
@@ -149,27 +149,27 @@ Enforcement** (enforcing the uncollapsed list of policies during execution).
 
 ### 3.1 Policy & Chain Definitions
 
-- **$\mathbf{L}_{required} = [(Origin_1, P_1), (Origin_2, P_2), \dots, (Origin_n, P_n)]$:**
+- **$`\mathbf{L}_{required} = [(Origin_1, P_1), (Origin_2, P_2), \dots, (Origin_n, P_n)]`$:**
   The ordered list of `(Origin, Policy)` tuples accumulated from every ancestor
   frame in the embedding chain that defines a non-empty `<iframe>` `csp`
   attribute. Ancestors without a `csp` attribute impose no capability ceiling
-  and are omitted from $\mathbf{L}_{required}$ (framing permission remains
+  and are omitted from $`\mathbf{L}_{required}`$ (framing permission remains
   governed by `frame-ancestors`). No policy-intersection synthesis is performed.
   Local schemes (e.g., `about:blank` or `<iframe srcdoc>`) are included in
-  $\mathbf{L}_{required}$ and inherit the parent's policy container directly,
+  $`\mathbf{L}_{required}`$ and inherit the parent's policy container directly,
   following the November 2026 W3C draft's policy-container inheritance model.
-- **$\text{CSP}_{child}$:** The child document's own response
+- **$`\text{CSP}_{child}`$:** The child document's own response
   `Content-Security-Policy` header(s).
-- **$\text{MCS}_{child}$:** The **Minimum Capability Set** declared by the child
+- **$`\text{MCS}_{child}`$:** The **Minimum Capability Set** declared by the child
   via `Allow-CSP-With`.
-- **$\text{AllowedOrigins}_{child}$:** The set of origins (or `*`) authorized
+- **$`\text{AllowedOrigins}_{child}`$:** The set of origins (or `*`) authorized
   by the child via `Allow-CSP-From`.
 
 ### 3.2 Phase 1: Admission Control (The Gatekeeper)
 
 Before rendering the embedded resource, the user agent evaluates the target
 frame's response headers against every policy-contributing ancestor tuple
-$(Origin_i, P_i) \in \mathbf{L}_{required}$:
+$`(Origin_i, P_i) \in \mathbf{L}_{required}`$:
 
 | Headers Returned by Target Frame                                 | Admission Rule Across All $(Origin_i, P_i) \in \mathbf{L}_{required}$                                                        | Security Posture                                                                                                                                       |
 | :--------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -181,9 +181,9 @@ $(Origin_i, P_i) \in \mathbf{L}_{required}$:
 **Parsing Constraints:** If a response contains multiple `Allow-CSP-With`
 headers, the user agent **MUST** treat this as a syntax error and fail closed.
 
-_(If $\mathbf{L}_{required}$ is empty, admission succeeds trivially. Whenever
+_(If $`\mathbf{L}_{required}`$ is empty, admission succeeds trivially. Whenever
 `Allow-CSP-With` is present, the user agent also verifies
-$\text{Satisfies}(\text{CSP}_{child}, \text{MCS}_{child})$ to ensure
+$`\text{Satisfies}(\text{CSP}_{child}, \text{MCS}_{child})`$ to ensure
 self-consistency.)_
 
 #### Failure Mode
@@ -191,7 +191,7 @@ self-consistency.)_
 If admission fails, the user agent blocks the navigation and treats the response
 as a network error (opaque to the embedder to prevent cross-origin state leaks).
 
-### 3.3 Deterministic Matching Primitives for $\mathrm{Satisfies}(P_i, \mathrm{MCS}_{child})$
+### 3.3 Deterministic Matching Primitives for $`\mathrm{Satisfies}(P_i, \mathrm{MCS}_{child})`$
 
 To avoid full CSP-to-CSP subsumption complexity while respecting directive
 fallback rules (e.g., `default-src`), `Allow-CSP-With` restricts capability
@@ -207,7 +207,7 @@ declarations to three concrete, well-defined primitives:
 2. **Concrete URLs / Origins (e.g., `connect-src https://widget.example`,
    `frame-src https://widget.example`):**
    - `Allow-CSP-With` accepts only concrete URLs/origins (wildcards and broad
-     schemes are disallowed in $\text{MCS}_{child}$).
+     schemes are disallowed in $`\text{MCS}_{child}`$).
    - **Rule:** Evaluated using the existing CSP **"Does URL match source
      expression?"** algorithm against the effective directive's source list in
      $P_i$.
@@ -215,18 +215,18 @@ declarations to three concrete, well-defined primitives:
    - Allows the embedder to retain full `sandbox` control while letting the
      child declare the minimal sandbox tokens required for execution.
    - **Rule:** If $P_i$ includes a `sandbox` directive, every token declared in
-     $\text{MCS}_{child}$'s `sandbox` list must be present in $P_i$'s `sandbox`
+     $`\text{MCS}_{child}`$'s `sandbox` list must be present in $`P_i`$'s `sandbox`
      directive.
 
 ### 3.4 Phase 2: Runtime Enforcement & Sub-frame Inheritance
 
-- **Runtime Enforcement:** Once admitted, all policies $P_1 \dots P_n$ from
-  $\mathbf{L}_{required}$ are appended directly to the child's policy container
-  alongside $\text{CSP}_{child}$. Native multi-policy enforcement guarantees
+- **Runtime Enforcement:** Once admitted, all policies $`P_1 \dots P_n`$ from
+  $`\mathbf{L}_{required}`$ are appended directly to the child's policy container
+  alongside $`\text{CSP}_{child}`$. Native multi-policy enforcement guarantees
   that every resource load satisfies all policies without policy-merging math.
-- **Nested Sub-frames:** When a frame at $Origin_{n+1}$ embeds a nested
-  `<iframe>` with a non-empty `csp` attribute ($P_{n+1}$), the user agent
-  appends $(Origin_{n+1}, P_{n+1})$ to $\mathbf{L}_{required}$. The nested frame
+- **Nested Sub-frames:** When a frame at $`Origin_{n+1}`$ embeds a nested
+  `<iframe>` with a non-empty `csp` attribute ($`P_{n+1}`$), the user agent
+  appends $`(Origin_{n+1}, P_{n+1})`$ to $`\mathbf{L}_{required}`$. The nested frame
   independently evaluates its own `Allow-CSP-With` and `Allow-CSP-From` headers
   against the full chain.
 
@@ -271,7 +271,7 @@ addressed in the 2026 Working Drafts):
 ## 5. Security Considerations
 
 - **Transitive Policy Injection Protection:** Requiring all policy-contributing
-  ancestors in $\mathbf{L}_{required}$ to satisfy `Allow-CSP-From` (when used)
+  ancestors in $`\mathbf{L}_{required}`$ to satisfy `Allow-CSP-From` (when used)
   prevents an untrusted outer frame (`evil.example`) from wrapping a trusted
   aggregator (`aggregator.example`) with `<iframe csp="script-src 'none'">` to
   disable integrity or fraud-detection scripts in a nested widget.
@@ -282,7 +282,7 @@ addressed in the 2026 Working Drafts):
   concerns with header-length, XS-Leak side channels, and CDN cache
   fragmentation.
 - **Self-Consistency Check:** Requiring
-  $\text{Satisfies}(\text{CSP}_{child}, \text{MCS}_{child})$ ensures that a
+  $`\text{Satisfies}(\text{CSP}_{child}, \text{MCS}_{child})`$ ensures that a
   widget's own response CSP does not contradict the minimum capabilities it
   demands from embedders, catching misconfigurations deterministically at load
   time.
@@ -323,7 +323,7 @@ conformance levels within the existing `<iframe csp="...">` syntax:
   multi-policy container enforcement.
 - **Zero Subsumption Burden:** User agents implementing Level 1 **do not** need
   to implement policy-to-policy subsumption or policy-intersection synthesis. If
-  a frame loads with a non-empty $\mathbf{L}_{required}$ and returns neither
+  a frame loads with a non-empty $`\mathbf{L}_{required}`$ and returns neither
   `Allow-CSP-With` nor `Allow-CSP-From`, Level 1 user agents simply fail closed.
 - **Vendor Benefit:** Provides Gecko and WebKit a self-contained,
   low-complexity, and highly performant path to ship `<iframe csp="...">` with
@@ -399,13 +399,13 @@ Content-Security-Policy: default-src 'none'; script-src 'sha256-9f86d081884c7d65
 
 4. **Client-Side Evaluation:**
 
-- $\mathbf{L}_{required} = [(\texttt{https://shop.example}, P_1)]$.
+- $`\mathbf{L}_{required} = [(\texttt{https://shop.example}, P_1)]`$.
 - Hash 'sha256-9f86d081...' is present in $P_1$'s script-src and
-  $\text{CSP}_{child}$'s script-src.
+  $`\text{CSP}_{child}`$'s script-src.
 - URL https://pay.example matches $P_1$'s connect-src (https://pay.example) and
-  $\text{CSP}_{child}$'s connect-src.
+  $`\text{CSP}_{child}`$'s connect-src.
 - Sandbox tokens allow-scripts and allow-forms are present in $P_1$'s sandbox.
-- **Result:** Admitted. Both $P_1$ and $\text{CSP}_{child}$ are enforced in the
+- **Result:** Admitted. Both $P_1$ and $`\text{CSP}_{child}`$ are enforced in the
   frame's policy container.
 
 ### Example 2: Defense-in-Depth (AND Composition) Blocking an Untrusted Outer Frame
@@ -432,13 +432,13 @@ Content-Security-Policy: default-src 'none'; script-src 'sha256-validHash...'
 
 3. **Client-Side Evaluation:**
 
-- $\mathbf{L}_{required} = [(\texttt{https://evil.example}, P_1), (\texttt{https://partner.example}, P_2)]$.
+- $`\mathbf{L}_{required} = [(\texttt{https://evil.example}, P_1), (\texttt{https://partner.example}, P_2)]`$.
 - Both `Allow-CSP-With` and `Allow-CSP-From` are present, activating AND mode
-  across all tuples in $\mathbf{L}_{required}$:
+  across all tuples in $`\mathbf{L}_{required}`$:
   - **Tuple 2 (https://partner.example):** Passes `Allow-CSP-With` and passes
     `Allow-CSP-From`.
   - **Tuple 1 (https://evil.example):** Passes `Allow-CSP-With`, but fails
-    `Allow-CSP-From` (`https://evil.example` $\notin$ `AllowedOrigins`).
+    `Allow-CSP-From` (`https://evil.example` $`\notin`$ `AllowedOrigins`).
 - **Result:** Blocked (Fail Closed). The browser aborts rendering and surfaces
   an opaque network error, preventing `https://evil.example` from framing or
   imposing policies on the widget.
