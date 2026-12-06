@@ -92,7 +92,7 @@ orchestration**, such as **federated identity and blind consent** in healthcare
 and financial networks.
 
 In large federated ecosystems—such as healthcare networks working to eliminate
-the requirement that users login and sign consent screens at hundreds of
+the requirement that users log in and sign consent screens at hundreds of
 individual providers when trying to collect their own records—relying parties
 increasingly depend on verified network identity (e.g., IAL2) while lacking a
 standardized mechanism for users to sign portable, network-trusted
@@ -162,7 +162,7 @@ Enforcement** (enforcing the uncollapsed list of policies during execution).
   `Content-Security-Policy` header(s).
 - **$\text{MCS}_{child}$:** The **Minimum Capability Set** declared by the child
   via `Allow-CSP-With`.
-- **$\text{Allowed\_Origins}_{child}$:** The set of origins (or `*`) authorized
+- **$\text{AllowedOrigins}_{child}$:** The set of origins (or `*`) authorized
   by the child via `Allow-CSP-From`.
 
 ### 3.2 Phase 1: Admission Control (The Gatekeeper)
@@ -174,8 +174,8 @@ $(Origin_i, P_i) \in \mathbf{L}_{required}$:
 | Headers Returned by Target Frame                                 | Admission Rule Across All $(Origin_i, P_i) \in \mathbf{L}_{required}$                                                        | Security Posture                                                                                                                                       |
 | :--------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **`Allow-CSP-With` only**                                        | $\forall P_i,\ \text{Satisfies}(P_i, \text{MCS}_{child})$                                                                    | **Open Capability Guarantee:** Any embedder is admitted, provided no ancestor strips the child's required capabilities.                                |
-| **`Allow-CSP-From` only**                                        | $\forall Origin_i,\ Origin_i \in \text{Allowed\_Origins}_{child}$                                                            | **Explicit Origin Trust:** Only vetted ancestors (or `*`) may impose policies; the child accepts their restrictions without a static capability floor. |
-| **Both `Allow-CSP-With` & `Allow-CSP-From`**                     | $\forall (Origin_i, P_i),\ \text{Satisfies}(P_i, \text{MCS}_{child}) \;\land\; Origin_i \in \text{Allowed\_Origins}_{child}$ | **Defense-in-Depth (`AND`):** Only vetted ancestors may impose policies, _and_ none of them may strip the child's required capabilities.               |
+| **`Allow-CSP-From` only**                                        | $\forall Origin_i,\ Origin_i \in \text{AllowedOrigins}_{child}$                                                            | **Explicit Origin Trust:** Only vetted ancestors (or `*`) may impose policies; the child accepts their restrictions without a static capability floor. |
+| **Both `Allow-CSP-With` & `Allow-CSP-From`**                     | $\forall (Origin_i, P_i),\ \text{Satisfies}(P_i, \text{MCS}_{child}) \;\land\; Origin_i \in \text{AllowedOrigins}_{child}$ | **Defense-in-Depth (`AND`):** Only vetted ancestors may impose policies, _and_ none of them may strip the child's required capabilities.               |
 | **Neither header** (when $\mathbf{L}_{required} \neq \emptyset$) | _Level 2 legacy subsumption fallback (unless `csp-negotiation="client"`), else fail closed_                                  | Preserves backwards compatibility while allowing Level 1 UAs to fail closed cleanly.                                                                   |
 
 **Parsing Constraints:** If a response contains multiple `Allow-CSP-With`
@@ -191,7 +191,7 @@ self-consistency.)_
 If admission fails, the user agent blocks the navigation and treats the response
 as a network error (opaque to the embedder to prevent cross-origin state leaks).
 
-### 3.3 Deterministic Matching Primitives for $\text{Satisfies}(P_i, \text{MCS}_{child})$
+### 3.3 Deterministic Matching Primitives for $\mathrm{Satisfies}(P_i, \mathrm{MCS}_{child})$
 
 To avoid full CSP-to-CSP subsumption complexity while respecting directive
 fallback rules (e.g., `default-src`), `Allow-CSP-With` restricts capability
@@ -438,7 +438,7 @@ Content-Security-Policy: default-src 'none'; script-src 'sha256-validHash...'
   - **Tuple 2 (https://partner.example):** Passes `Allow-CSP-With` and passes
     `Allow-CSP-From`.
   - **Tuple 1 (https://evil.example):** Passes `Allow-CSP-With`, but fails
-    `Allow-CSP-From` (`https://evil.example` $\notin$ `Allowed_Origins`).
+    `Allow-CSP-From` (`https://evil.example` $\notin$ `AllowedOrigins`).
 - **Result:** Blocked (Fail Closed). The browser aborts rendering and surfaces
   an opaque network error, preventing `https://evil.example` from framing or
   imposing policies on the widget.
